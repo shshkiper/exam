@@ -1,0 +1,86 @@
+{
+  "info": {
+    "name": "Экзамен ПМ.05",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Получить заметки — 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ответ — валидный JSON-массив\", function () { var json = pm.response.json(); pm.expect(json).to.be.an(\"array\"); });",
+              "pm.test(\"Поля заметки обработаны\", function () { var json = pm.response.json(); if (json.length > 0) { pm.expect(json[0].title_user).to.include(\" - \"); pm.expect(json[0].formatted_date).to.match(/^\\d{2}\\.\\d{2}\\.\\d{4}$/); } });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/api/notes",
+          "host": ["{{base_url}}"],
+          "path": ["api", "notes"]
+        }
+      }
+    },
+    {
+      "name": "Некорректный запрос — 400",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Ответ — валидный JSON\", function () { pm.response.json(); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/api/notes?limit=abc",
+          "host": ["{{base_url}}"],
+          "path": ["api", "notes"],
+          "query": [{ "key": "limit", "value": "abc" }]
+        }
+      }
+    },
+    {
+      "name": "Внутренняя ошибка — 500",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус 500\", function () { pm.response.to.have.status(500); });",
+              "pm.test(\"Ответ — валидный JSON с полем error\", function () { var json = pm.response.json(); pm.expect(json.error).to.be.a(\"string\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/api/notes?simulate_error=1",
+          "host": ["{{base_url}}"],
+          "path": ["api", "notes"],
+          "query": [{ "key": "simulate_error", "value": "1" }]
+        }
+      }
+    }
+  ]
+}
