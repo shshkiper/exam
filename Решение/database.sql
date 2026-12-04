@@ -1,4 +1,4 @@
--- Задания 4 и 5. База exam_pm05
+-- Общая БД 
 CREATE DATABASE IF NOT EXISTS exam_pm05 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE exam_pm05;
 

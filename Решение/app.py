@@ -1,5 +1,4 @@
 
-# Задание 4. Обычное окно Windows: авторизация, пазл-капча, администратор.
 import os
 import tkinter as tk
 from tkinter import messagebox, ttk
@@ -8,11 +7,13 @@ from PIL import Image, ImageTk
 
 import database
 
+# вход с пазлом, окно пользователя и админка
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ASSETS_DIR = os.path.join(BASE_DIR, "assets")
 CORRECT_ORDER = [1, 2, 3, 4]  # 1 - слева вверху, 2 - справа вверху, 3 - слева внизу, 4 - справа внизу
 
 
+# Окно авторизации логин, пароль и капча-пазл из 4 фрагментов
 class LoginWindow(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -59,6 +60,7 @@ class LoginWindow(tk.Tk):
         for index, number in enumerate(self.current_order):
             self.cell_buttons[index].config(image=self.load_image(number), text="")
 
+    # Клик по двум фрагментам меняет их местами, первый клик только выделяет ячейку
     def swap_fragment(self, index):
         if self.selected_cell is None:
             self.selected_cell = index
@@ -76,6 +78,8 @@ class LoginWindow(tk.Tk):
         else:
             messagebox.showwarning("Предупреждение", "Пазл собран неверно. Поменяйте фрагменты местами и попробуйте ещё раз")
 
+    # Проверка входа: пустые поля, блокировка, пазл и пароль
+    # Неудачная попытка считается, после 3 подряд аккаунт блокируется 
     def login(self):
         login = self.login_entry.get().strip()
         password = self.password_entry.get().strip()
@@ -111,6 +115,7 @@ class LoginWindow(tk.Tk):
             messagebox.showerror("Ошибка", "Ошибка работы с базой данных: " + str(error))
 
 
+# Простое окно обычного пользователя: кто вошёл и кнопка выхода
 class UserWindow(tk.Tk):
     def __init__(self, user):
         super().__init__()
@@ -124,6 +129,7 @@ class UserWindow(tk.Tk):
         LoginWindow().mainloop()
 
 
+# таблица всех пользователей и форма для добавления/правки
 class AdminWindow(tk.Tk):
     def __init__(self, user):
         super().__init__()
@@ -160,6 +166,7 @@ class AdminWindow(tk.Tk):
         tk.Button(buttons, text="Выйти", width=24, command=self.logout).pack(side="left", padx=5)
         self.refresh()
 
+    # список пользователей из базы и повторное заполнение таблицы
     def refresh(self):
         for item in self.tree.get_children():
             self.tree.delete(item)
@@ -193,6 +200,7 @@ class AdminWindow(tk.Tk):
             return None
         return login, password, self.role_box.get(), bool(self.blocked_var.get())
 
+    # проверяю обязательные поля и что логин ещё не занят
     def add_user(self):
         data = self.read_form()
         if data is None:
@@ -213,6 +221,7 @@ class AdminWindow(tk.Tk):
         except Exception as error:
             messagebox.showerror("Ошибка", "Не удалось добавить пользователя: " + str(error))
 
+    # Сохранение правок выбранного пользователя; пустой пароль значит не менять
     def save_user(self):
         if self.selected_id is None:
             messagebox.showwarning("Предупреждение", "Сначала выберите пользователя в списке")
@@ -231,6 +240,7 @@ class AdminWindow(tk.Tk):
             messagebox.showerror("Ошибка", "Не удалось изменить пользователя: " + str(error))
 
 
+# Точка входа приложения - окно авторизации
 if __name__ == "__main__":
     try:
         LoginWindow().mainloop()
